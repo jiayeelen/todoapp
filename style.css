@@ -1,20 +1,24 @@
 /* =====================================================================
-   style.css — My Tasks
+   style.css — My Tasks (soft pastel pink theme)
    Colours are defined once as variables; dark mode only swaps the values.
    ===================================================================== */
 
 :root {
-  --bg: #f3f5f9;
-  --surface: #ffffff;
-  --surface-2: #f7f8fb;
-  --border: #e3e7ee;
-  --text: #1c2230;
-  --muted: #687185;
-  --accent: #3b6fe0;
-  --accent-hover: #2f5bc0;
-  --accent-soft: #e8eefc;
-  --shadow: 0 1px 2px rgba(20, 30, 50, 0.05), 0 4px 16px rgba(20, 30, 50, 0.06);
-  --shadow-lg: 0 12px 40px rgba(20, 30, 50, 0.18);
+  --bg: #fdeef4;            /* light pink page background */
+  --bg-glow: #fff7fa;       /* lighter pink for the background gradient */
+  --surface: #ffffff;       /* white cards */
+  --surface-2: #fff5f8;     /* very light pink for inner panels */
+  --border: #f6dde7;
+  --text: #3b2a33;
+  --muted: #8f7684;
+  --accent: #d9628f;        /* deeper rose for links, focus rings and highlights */
+  --accent-hover: #c44f7c;
+  --accent-soft: #fde3ed;
+  --btn: #f7b6cd;           /* pastel pink buttons */
+  --btn-hover: #f3a1be;
+  --btn-text: #6e2342;      /* dark rose text keeps pastel buttons readable */
+  --shadow: 0 1px 2px rgba(190, 90, 130, 0.06), 0 6px 20px rgba(214, 98, 143, 0.08);
+  --shadow-lg: 0 14px 44px rgba(190, 80, 125, 0.18);
 
   /* Priority colours: red, orange, green */
   --high: #dc2626;
@@ -25,71 +29,80 @@
   --low-soft: #dcf3e4;
 
   /* Status colours */
-  --st-todo: #64748b;
-  --st-progress: #3b6fe0;
-  --st-pending: #9b59d0;
+  --st-todo: #8a7a86;
+  --st-progress: #6b8be0;
+  --st-pending: #a774d6;
   --st-done: #16a34a;
   --overdue: #dc2626;
-  --overdue-soft: #fff1f1;
+  --overdue-soft: #fff0f2;
 
-  --radius: 14px;
-  --radius-sm: 9px;
+  --radius: 18px;
+  --radius-sm: 11px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --gap: 16px;
   color-scheme: light;
 }
 
 /* Dark theme: used when chosen, or when the system is dark and no choice was made. */
 :root[data-theme="dark"] {
-  --bg: #0f1420;
-  --surface: #182030;
-  --surface-2: #1e2738;
-  --border: #2b3548;
-  --text: #e6eaf2;
-  --muted: #98a2b8;
-  --accent: #6b93f5;
-  --accent-hover: #87a7f8;
-  --accent-soft: #23304c;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 16px rgba(0, 0, 0, 0.25);
-  --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.5);
+  --bg: #1c1419;
+  --bg-glow: #261a21;
+  --surface: #2a1e25;
+  --surface-2: #33252d;
+  --border: #45323c;
+  --text: #f7e9ef;
+  --muted: #bfa3b1;
+  --accent: #f4a3c3;
+  --accent-hover: #f8bcd4;
+  --accent-soft: #4a2c3a;
+  --btn: #f4a3c3;
+  --btn-hover: #f8bcd4;
+  --btn-text: #4a1730;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 20px rgba(0, 0, 0, 0.25);
+  --shadow-lg: 0 14px 44px rgba(0, 0, 0, 0.5);
   --high: #f87171;
   --high-soft: #3d1f24;
   --medium: #fb9a3c;
   --medium-soft: #3d2a17;
   --low: #4ade80;
   --low-soft: #173324;
-  --st-todo: #94a3b8;
-  --st-progress: #6b93f5;
-  --st-pending: #c08ae8;
+  --st-todo: #b8a4b0;
+  --st-progress: #8fa8f5;
+  --st-pending: #c99be8;
   --st-done: #4ade80;
   --overdue: #f87171;
-  --overdue-soft: #2e1b20;
+  --overdue-soft: #3a1e26;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0f1420;
-    --surface: #182030;
-    --surface-2: #1e2738;
-    --border: #2b3548;
-    --text: #e6eaf2;
-    --muted: #98a2b8;
-    --accent: #6b93f5;
-    --accent-hover: #87a7f8;
-    --accent-soft: #23304c;
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 16px rgba(0, 0, 0, 0.25);
-    --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.5);
+    --bg: #1c1419;
+    --bg-glow: #261a21;
+    --surface: #2a1e25;
+    --surface-2: #33252d;
+    --border: #45323c;
+    --text: #f7e9ef;
+    --muted: #bfa3b1;
+    --accent: #f4a3c3;
+    --accent-hover: #f8bcd4;
+    --accent-soft: #4a2c3a;
+    --btn: #f4a3c3;
+    --btn-hover: #f8bcd4;
+    --btn-text: #4a1730;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 20px rgba(0, 0, 0, 0.25);
+    --shadow-lg: 0 14px 44px rgba(0, 0, 0, 0.5);
     --high: #f87171;
     --high-soft: #3d1f24;
     --medium: #fb9a3c;
     --medium-soft: #3d2a17;
     --low: #4ade80;
     --low-soft: #173324;
-    --st-todo: #94a3b8;
-    --st-progress: #6b93f5;
-    --st-pending: #c08ae8;
+    --st-todo: #b8a4b0;
+    --st-progress: #8fa8f5;
+    --st-pending: #c99be8;
     --st-done: #4ade80;
     --overdue: #f87171;
-    --overdue-soft: #2e1b20;
+    --overdue-soft: #3a1e26;
     color-scheme: dark;
   }
 }
@@ -104,9 +117,11 @@ body {
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   font-size: 15px;
   line-height: 1.45;
-  background: var(--bg);
+  min-height: 100vh;
+  /* Soft pink wash: lighter at the top, the main pink below */
+  background: linear-gradient(180deg, var(--bg-glow) 0%, var(--bg) 420px) fixed, var(--bg);
   color: var(--text);
-  transition: background-color 0.25s, color 0.25s;
+  transition: background-color 0.3s, color 0.3s;
 }
 
 button, input, select, textarea { font: inherit; color: inherit; }
@@ -132,7 +147,8 @@ h2 { font-size: 1rem; font-weight: 650; }
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
-  padding: 18px;
+  padding: 20px;
+  transition: background-color 0.3s, border-color 0.3s, box-shadow 0.25s var(--ease), transform 0.25s var(--ease);
 }
 
 /* ---------- Buttons and inputs ---------- */
@@ -141,17 +157,25 @@ h2 { font-size: 1rem; font-weight: 650; }
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 8px 14px;
+  padding: 8px 16px;
   border: 1px solid transparent;
-  border-radius: var(--radius-sm);
+  border-radius: 999px;     /* pill-shaped buttons */
   background: none;
-  font-weight: 550;
+  font-weight: 600;
   white-space: nowrap;
-  transition: background-color 0.15s, border-color 0.15s, color 0.15s, transform 0.1s;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s, transform 0.15s var(--ease);
 }
-.btn:active { transform: scale(0.97); }
-.btn-primary { background: var(--accent); color: #fff; }
-.btn-primary:hover { background: var(--accent-hover); }
+.btn:active { transform: scale(0.96); }
+.btn-primary {
+  background: var(--btn);
+  color: var(--btn-text);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--btn) 55%, transparent);
+}
+.btn-primary:hover {
+  background: var(--btn-hover);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--btn) 70%, transparent);
+  transform: translateY(-1px);
+}
 .btn-ghost { border-color: var(--border); background: var(--surface); }
 .btn-ghost:hover { background: var(--surface-2); }
 .btn-icon { width: 38px; height: 38px; padding: 0; border-color: var(--border); background: var(--surface); font-size: 1.05rem; }
@@ -167,8 +191,9 @@ input[type="text"], input[type="search"], input[type="date"], input[type="time"]
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--surface);
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
+input:hover, select:hover, textarea:hover { border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); }
 input:focus, select:focus, textarea:focus {
   outline: none;
   border-color: var(--accent);
@@ -198,20 +223,21 @@ textarea { resize: vertical; min-height: 70px; }
 .brand-mark {
   display: grid; place-items: center;
   width: 30px; height: 30px;
-  border-radius: 9px;
-  background: var(--accent);
-  color: #fff;
+  border-radius: 10px;
+  background: var(--btn);
+  color: var(--btn-text);
   font-size: 0.95rem;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--btn) 55%, transparent);
 }
-.tabs { display: flex; gap: 4px; padding: 4px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; }
+.tabs { display: flex; gap: 4px; padding: 4px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; }
 .tab {
-  padding: 6px 14px;
+  padding: 6px 16px;
   border: none;
-  border-radius: 9px;
+  border-radius: 999px;
   background: none;
   color: var(--muted);
-  font-weight: 550;
-  transition: background-color 0.15s, color 0.15s;
+  font-weight: 600;
+  transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
 }
 .tab:hover { color: var(--text); }
 .tab.active { background: var(--surface); color: var(--accent); box-shadow: var(--shadow); }
@@ -227,24 +253,25 @@ textarea { resize: vertical; min-height: 70px; }
   padding: 6px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 16px;
   box-shadow: var(--shadow-lg);
-  animation: pop-in 0.15s ease-out;
+  animation: pop-in 0.18s var(--ease);
 }
 .menu-list button {
   display: block;
   width: 100%;
   padding: 8px 10px;
   border: none;
-  border-radius: 8px;
+  border-radius: 10px;
   background: none;
   text-align: left;
+  transition: background-color 0.15s, color 0.15s;
 }
-.menu-list button:hover { background: var(--surface-2); }
+.menu-list button:hover { background: var(--accent-soft); color: var(--accent-hover); }
 .menu-list hr { border: none; border-top: 1px solid var(--border); margin: 6px 4px; }
 
 /* ---------- Views ---------- */
-.view { animation: fade-up 0.25s ease-out; }
+.view { animation: fade-up 0.35s var(--ease); }
 .view-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 4px; }
 .view-subtitle { margin: 0 0 18px; color: var(--muted); }
 #view-tasks .view-title { margin-bottom: 16px; }
@@ -261,10 +288,9 @@ textarea { resize: vertical; min-height: 70px; }
   flex-direction: column;
   gap: 6px;
   text-align: left;
-  border-top: 4px solid var(--accent);
-  transition: transform 0.15s, box-shadow 0.15s;
+  border-top: 4px solid var(--btn);
 }
-.stat:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.stat:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
 .stat-label { color: var(--muted); font-size: 0.85rem; font-weight: 550; }
 .stat-value { font-size: 1.9rem; font-weight: 750; line-height: 1.1; }
 .stat-todo { border-top-color: var(--st-todo); }
@@ -283,8 +309,8 @@ textarea { resize: vertical; min-height: 70px; }
   height: 100%;
   width: 0;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--accent), var(--low));
-  transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  background: linear-gradient(90deg, var(--btn), var(--accent));
+  transition: width 0.7s var(--ease);
 }
 .progress-card p { margin: 8px 0 0; font-size: 0.88rem; }
 
@@ -301,8 +327,10 @@ textarea { resize: vertical; min-height: 70px; }
   border-radius: var(--radius-sm);
   background: var(--surface-2);
   border-left: 4px solid var(--prio, var(--border));
-  animation: fade-up 0.25s ease-out;
+  animation: fade-up 0.3s var(--ease);
+  transition: transform 0.2s var(--ease), background-color 0.2s;
 }
+.mini-item:hover { transform: translateX(2px); }
 .mini-item.overdue { background: var(--overdue-soft); }
 .mini-title {
   flex: 1;
@@ -348,8 +376,9 @@ textarea { resize: vertical; min-height: 70px; }
   border-radius: var(--radius);
   box-shadow: var(--shadow);
   overflow: hidden;
-  transition: border-color 0.2s, background-color 0.2s, opacity 0.2s;
+  transition: border-color 0.2s, background-color 0.2s, opacity 0.2s, box-shadow 0.25s var(--ease), transform 0.25s var(--ease);
 }
+.task:hover { box-shadow: var(--shadow-lg); transform: translateY(-1px); }
 /* Coloured stripe on the left shows the priority */
 .task::before {
   content: "";
@@ -539,7 +568,7 @@ textarea { resize: vertical; min-height: 70px; }
   font-size: 0.85rem;
 }
 .cal-date:hover { background: var(--surface); color: var(--accent); }
-.cal-day.today .cal-date { background: var(--accent); color: #fff; }
+.cal-day.today .cal-date { background: var(--btn); color: var(--btn-text); }
 .cal-chip {
   display: block;
   width: 100%;
@@ -565,13 +594,13 @@ textarea { resize: vertical; min-height: 70px; }
   max-height: calc(100vh - 40px);
   padding: 0;
   border: 1px solid var(--border);
-  border-radius: 18px;
+  border-radius: 22px;
   background: var(--surface);
   color: var(--text);
   box-shadow: var(--shadow-lg);
 }
-.dialog[open] { animation: pop-in 0.2s ease-out; }
-.dialog::backdrop { background: rgba(10, 15, 25, 0.45); backdrop-filter: blur(2px); }
+.dialog[open] { animation: pop-in 0.25s var(--ease); }
+.dialog::backdrop { background: rgba(70, 25, 45, 0.35); backdrop-filter: blur(3px); }
 .dialog-small { width: min(440px, calc(100% - 24px)); }
 .dialog-head { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px 0; }
 .dialog-head h2 { font-size: 1.15rem; }
@@ -621,12 +650,12 @@ textarea { resize: vertical; min-height: 70px; }
   gap: 10px;
   align-items: flex-start;
   padding: 12px 14px;
-  border-radius: 12px;
+  border-radius: 16px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-left: 4px solid var(--accent);
   box-shadow: var(--shadow-lg);
-  animation: slide-in 0.25s ease-out;
+  animation: slide-in 0.3s var(--ease);
 }
 .toast.error { border-left-color: var(--high); }
 .toast.success { border-left-color: var(--low); }
