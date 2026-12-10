@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Tasks</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Apply the saved theme before the page draws, so it never flashes the wrong colours. -->
+  <script>
+    try {
+      const prefs = JSON.parse(localStorage.getItem("todo-app.prefs") || "{}");
+      if (prefs.theme === "light" || prefs.theme === "dark") document.documentElement.dataset.theme = prefs.theme;
+    } catch {}
+  </script>
+</head>
+<body>
+  <!-- ===== Top bar: name, views, actions ===== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">✓</span>
+        <span>My Tasks</span>
+      </div>
+
+      <nav class="tabs" aria-label="Views">
+        <button type="button" class="tab" data-view="dashboard">Dashboard</button>
+        <button type="button" class="tab" data-view="tasks">Tasks</button>
+        <button type="button" class="tab" data-view="calendar">Calendar</button>
+      </nav>
+
+      <div class="top-actions">
+        <button type="button" id="new-task-btn" class="btn btn-primary" aria-label="New task">+<span class="hide-sm"> New task</span></button>
+        <button type="button" id="theme-toggle" class="btn btn-icon" aria-label="Switch to dark mode" title="Switch light / dark mode">☾</button>
+        <div class="menu" id="data-menu">
+          <button type="button" class="btn btn-ghost" id="data-menu-btn" aria-haspopup="true" aria-expanded="false" aria-controls="data-menu-list">More ▾</button>
+          <div class="menu-list" id="data-menu-list" role="menu" hidden>
+            <button type="button" role="menuitem" data-menu="categories">Manage categories</button>
+            <button type="button" role="menuitem" data-menu="notifications">Turn on desktop reminders</button>
+            <hr>
+            <button type="button" role="menuitem" data-menu="export-csv">Export to CSV (Excel)</button>
+            <button type="button" role="menuitem" data-menu="backup">Back up data (.json)</button>
+            <button type="button" role="menuitem" data-menu="restore">Restore from backup…</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ===== Dashboard view ===== -->
+    <section id="view-dashboard" class="view" aria-labelledby="dash-title">
+      <h1 id="dash-title" class="view-title">Dashboard</h1>
+      <p class="view-subtitle" id="today-label"></p>
+
+      <div class="stats" id="stats">
+        <button type="button" class="stat card" data-stat="all"><span class="stat-label">Total tasks</span><span class="stat-value" data-count="total">0</span></button>
+        <button type="button" class="stat card stat-todo" data-stat="todo"><span class="stat-label">To Do</span><span class="stat-value" data-count="todo">0</span></button>
+        <button type="button" class="stat card stat-progress" data-stat="inprogress"><span class="stat-label">In Progress</span><span class="stat-value" data-count="inprogress">0</span></button>
+        <button type="button" class="stat card stat-pending" data-stat="pending"><span class="stat-label">Pending Reply</span><span class="stat-value" data-count="pending">0</span></button>
+        <button type="button" class="stat card stat-done" data-stat="completed"><span class="stat-label">Completed</span><span class="stat-value" data-count="completed">0</span></button>
+        <button type="button" class="stat card stat-overdue" data-stat="overdue"><span class="stat-label">Overdue</span><span class="stat-value" data-count="overdue">0</span></button>
+      </div>
+
+      <div class="card progress-card">
+        <div class="progress-head">
+          <h2>Overall completion</h2>
+          <span class="progress-percent" id="progress-percent">0%</span>
+        </div>
+        <div class="progress" role="progressbar" aria-label="Tasks completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <p class="muted" id="progress-text"></p>
+      </div>
+
+      <div class="dash-columns">
+        <div class="card">
+          <h2>Today's tasks</h2>
+          <ul class="mini-list" id="today-list"></ul>
+          <p class="empty" id="today-empty">Nothing due today.</p>
+        </div>
+        <div class="card">
+          <h2>Upcoming deadlines <span class="muted small">next 7 days</span></h2>
+          <ul class="mini-list" id="upcoming-list"></ul>
+          <p class="empty" id="upcoming-empty">No deadlines in the next 7 days.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Tasks view ===== -->
+    <section id="view-tasks" class="view" aria-labelledby="tasks-title" hidden>
+      <h1 id="tasks-title" class="view-title">Tasks</h1>
+
+      <!-- Quick add (from version 1): type a title, pick a priority, press Enter. -->
+      <form id="add-form" class="card add-form" novalidate>
+        <input id="new-task" type="text" placeholder="Quick add: what needs to be done?" autocomplete="off" aria-label="New task title" maxlength="200">
+        <select id="new-priority" aria-label="Priority for new task">
+          <option value="high">High</option>
+          <option value="medium" selected>Medium</option>
+          <option value="low">Low</option>
+        </select>
+        <button type="submit" class="btn btn-primary">Add</button>
+        <button type="button" id="add-details" class="btn btn-ghost">More details…</button>
+      </form>
+
+      <div class="card toolbar">
+        <input type="search" id="search" placeholder="Search tasks…" aria-label="Search tasks" autocomplete="off">
+        <select id="filter-category" aria-label="Filter by category"></select>
+        <select id="filter-priority" aria-label="Filter by priority">
+          <option value="all">All priorities</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+        <select id="filter-status" aria-label="Filter by status">
+          <option value="all">All statuses</option>
+          <option value="open">Not completed</option>
+          <option value="todo">To Do</option>
+          <option value="inprogress">In Progress</option>
+          <option value="pending">Pending Reply</option>
+          <option value="completed">Completed</option>
+          <option value="overdue">Overdue</option>
+        </select>
+        <select id="sort" aria-label="Sort tasks"></select>
+        <button type="button" id="reset-filters" class="btn btn-ghost">Reset</button>
+      </div>
+
+      <ul id="task-list" class="task-list"></ul>
+      <p id="empty-message" class="empty card">No tasks here.</p>
+
+      <footer class="list-footer">
+        <span id="counter"></span>
+        <button type="button" id="clear-done" class="btn btn-danger-ghost">Clear completed</button>
+      </footer>
+    </section>
+
+    <!-- ===== Calendar view ===== -->
+    <section id="view-calendar" class="view" aria-labelledby="cal-title" hidden>
+      <div class="cal-header">
+        <h1 id="cal-title" class="view-title">Calendar</h1>
+        <div class="cal-nav">
+          <button type="button" class="btn btn-icon" id="cal-prev" aria-label="Previous month">‹</button>
+          <span class="cal-month" id="cal-month" aria-live="polite"></span>
+          <button type="button" class="btn btn-icon" id="cal-next" aria-label="Next month">›</button>
+          <button type="button" class="btn btn-ghost" id="cal-today">Today</button>
+        </div>
+      </div>
+      <div class="card cal-card">
+        <div class="cal-grid" id="cal-grid"></div>
+      </div>
+      <p class="muted small">Click a date to add a task on that day. Click a task to open it.</p>
+    </section>
+  </main>
+
+  <!-- ===== Add / edit task dialog ===== -->
+  <dialog id="task-dialog" class="dialog" aria-labelledby="task-dialog-title">
+    <form id="task-form" method="dialog" novalidate>
+      <header class="dialog-head">
+        <h2 id="task-dialog-title">New task</h2>
+        <button type="button" class="btn btn-icon" data-close aria-label="Close">✕</button>
+      </header>
+
+      <div class="dialog-body">
+        <label class="field">
+          <span>Title <span class="req" aria-hidden="true">*</span></span>
+          <input name="title" type="text" maxlength="200" required autocomplete="off">
+          <small class="error" data-error="title"></small>
+        </label>
+
+        <label class="field">
+          <span>Description</span>
+          <textarea name="description" rows="3" maxlength="2000"></textarea>
+          <small class="error" data-error="description"></small>
+        </label>
+
+        <div class="field-row">
+          <label class="field">
+            <span>Due date</span>
+            <input name="dueDate" type="date">
+            <small class="error" data-error="dueDate"></small>
+          </label>
+          <label class="field">
+            <span>Time</span>
+            <input name="dueTime" type="time">
+            <small class="error" data-error="dueTime"></small>
+          </label>
+        </div>
+
+        <div class="field-row">
+          <label class="field">
+            <span>Priority</span>
+            <select name="priority">
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+            <small class="error" data-error="priority"></small>
+          </label>
+          <label class="field">
+            <span>Status</span>
+            <select name="status">
+              <option value="todo">To Do</option>
+              <option value="inprogress">In Progress</option>
+              <option value="pending">Pending Reply</option>
+              <option value="completed">Completed</option>
+            </select>
+            <small class="error" data-error="status"></small>
+          </label>
+        </div>
+
+        <div class="field-row">
+          <label class="field">
+            <span>Category</span>
+            <select name="category" id="task-category"></select>
+            <small class="error" data-error="category"></small>
+          </label>
+          <label class="field">
+            <span>Repeat</span>
+            <select name="recurrence">
+              <option value="none">Does not repeat</option>
+              <option value="daily">Daily</option>
+              <option value="weekly">Weekly</option>
+              <option value="monthly">Monthly</option>
+            </select>
+            <small class="error" data-error="recurrence"></small>
+          </label>
+        </div>
+
+        <fieldset class="field checklist-field">
+          <legend>Subtasks / checklist</legend>
+          <ul id="subtask-editor" class="subtask-editor"></ul>
+          <div class="subtask-add">
+            <input type="text" id="subtask-input" placeholder="Add a checklist item" maxlength="200" autocomplete="off" aria-label="New checklist item">
+            <button type="button" class="btn btn-ghost" id="subtask-add-btn">Add</button>
+          </div>
+          <small class="error" data-error="subtasks"></small>
+        </fieldset>
+      </div>
+
+      <footer class="dialog-foot">
+        <button type="button" class="btn btn-danger-ghost foot-left" id="task-delete" hidden>Delete</button>
+        <button type="button" class="btn btn-ghost" id="task-duplicate" hidden>Duplicate</button>
+        <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+        <button type="submit" class="btn btn-primary" id="task-save">Save task</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- ===== Confirm dialog (used for delete, clear completed, restore) ===== -->
+  <dialog id="confirm-dialog" class="dialog dialog-small" aria-labelledby="confirm-title">
+    <form method="dialog">
+      <div class="dialog-body">
+        <h2 id="confirm-title">Are you sure?</h2>
+        <p id="confirm-text"></p>
+      </div>
+      <footer class="dialog-foot">
+        <button value="cancel" class="btn btn-ghost">Cancel</button>
+        <button value="ok" class="btn btn-danger" id="confirm-ok">Confirm</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- ===== Categories dialog ===== -->
+  <dialog id="categories-dialog" class="dialog dialog-small" aria-labelledby="categories-title">
+    <form id="category-form" novalidate>
+      <header class="dialog-head">
+        <h2 id="categories-title">Categories</h2>
+        <button type="button" class="btn btn-icon" data-close aria-label="Close">✕</button>
+      </header>
+      <div class="dialog-body">
+        <ul id="category-list" class="category-list"></ul>
+        <div class="subtask-add">
+          <input type="text" id="category-input" placeholder="New category, e.g. Health" maxlength="30" autocomplete="off" aria-label="New category name">
+          <button type="submit" class="btn btn-primary">Add</button>
+        </div>
+        <small class="error" id="category-error"></small>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ===== Day dialog (all tasks on one calendar day) ===== -->
+  <dialog id="day-dialog" class="dialog dialog-small" aria-labelledby="day-title">
+    <header class="dialog-head">
+      <h2 id="day-title"></h2>
+      <button type="button" class="btn btn-icon" data-close aria-label="Close">✕</button>
+    </header>
+    <div class="dialog-body">
+      <ul class="mini-list" id="day-list"></ul>
+    </div>
+  </dialog>
+
+  <input type="file" id="restore-file" accept=".json,application/json" hidden>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <!-- Scripts load in order: each one uses the ones above it. -->
+  <script src="js/model.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/list.js"></script>
+  <script src="js/dom.js"></script>
+  <script src="js/data-io.js"></script>
+  <script src="js/reminders.js"></script>
+  <script src="js/calendar.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
